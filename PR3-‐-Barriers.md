@@ -5,7 +5,7 @@ This page covers the planning, implementation, and testing of the four green bar
 
 These barriers are placed above the defender (player), and below the invaders above. These barriers should be green, and block any bullets travelling both up and down. The barriers should degrade when hit by a bullet, and once completely destroyed they should provide no defense to the player. 
 
-# Implementation
+## Design
 
 For this implementation, I chose to create 4 matrices containing bit values. These bit values would represent parts of each barrier, with each representing one small rectangle. An array of bits would create a row of rectangles, with 1 representing visible, and 0 representing transparency. The idea behind this was that a matrix would allow for both shapes as well as the boolean logic behind the barrier's health. Collision in PyGame can be detected between two rectangles (bullet and barrier for example). Therefore if a collision is detected between a bullet and a barrier rectangle, both the hit barrier part and parts around would be set to 0 to show the barrier degrading. Expanding the arrays subsequently the size of each rectangle would allow for a higher depth of degradation (and potentially difficulty).
 
@@ -24,7 +24,9 @@ A great example of this is attached below.
 
 Using the matrix above, and the fact 1 represents a small green square, with 0 representing a blank space, the following barrier design is created. 
 
-This can therefore be used in the initialisation method, with a total of 4 barriers being spread across the window using x and y coordinates. 4 Main methods are required:
+## Development 
+
+The grids can therefore be used in the initialisation method, with a total of 4 barriers being spread across the window using x and y coordinates. 4 Main methods are required:
 
 `draw` - For drawing each rectangle to the screen. 
 
@@ -35,7 +37,7 @@ This can therefore be used in the initialisation method, with a total of 4 barri
 `check_collision` - This is the method used to check for a collision using PyGame's colliderect. 
 
 
-## Relevant Files
+# Relevant Files
 
 ``barrier.py``
 
@@ -63,7 +65,7 @@ for b in barrier.Barrier.barriers:
     b.update(screen)
 ```
 
-## Testing Plan
+# Testing Plan
 
 To test this logic once implemented, the following cases should be true:
 
@@ -71,7 +73,7 @@ To test this logic once implemented, the following cases should be true:
 - Do bullets collide with a barrier
 - Once a bullet collides with a barrier, is a radius around each bullet also removed
 
-## Test Results
+# Test Results
 
 ### Are the barriers drawn to the screen?
 
