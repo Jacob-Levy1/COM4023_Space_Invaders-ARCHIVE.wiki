@@ -75,7 +75,7 @@ To test this logic once implemented, the following cases should be true:
 
 # Test Results
 
-### Are the barriers drawn to the screen?
+## Are the barriers drawn to the screen?
 
 Within main.py, each barrier is drawn through the following loop:
 
@@ -87,7 +87,7 @@ for b in range(NUMBER_OF_BARRIERS):
 As this uses raw values for barrier padding, trial and error was required to position the barriers correctly. After adjustments to the values above, the barriers were drawn to the screen like in the below example.
 
 
-### Do bullets collide with a barrier?
+## Do bullets collide with a barrier?
 
 At the time of development, the implemented bullets were shot at random downwards towards the player. To test the bullet collisions, the game was ran until a bullet visibly crossed into a barrier's boundary. Initially, some bullets would be removed upon contact, however some bullets also did not destroy. 
 
@@ -96,7 +96,7 @@ Initial investigation showed that the `Barrier.check_collision()` method itself 
 This was resolved by iterating over a copy of the bullet list (`cls.bullets[:]`) and ensuring that each bullet was removed only once after a successful collision. After this change, barrier collisions became consistent across all test cases, as shown below.
 
 
-### Once a bullet collides with a barrier, is a radius around each bullet also removed?
+## Once a bullet collides with a barrier, is a radius around each bullet also removed?
 
 For this test, the radius used was 1. This means that once a bullet collides with a barrier, the rectangles in the row above, on, and below are removed for the columns + or - 1. 
 
