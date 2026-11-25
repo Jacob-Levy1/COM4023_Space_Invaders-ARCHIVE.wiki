@@ -1,6 +1,11 @@
+# Barrier Implementation
 This page covers the planning, implementation, and testing of the four green barriers used in the space invaders game. 
 
+## Logic 
+
 These barriers are placed above the defender (player), and below the invaders above. These barriers should be green, and block any bullets travelling both up and down. The barriers should degrade when hit by a bullet, and once completely destroyed they should provide no defense to the player. 
+
+# Implementation
 
 For this implementation, I chose to create 4 matrices containing bit values. These bit values would represent parts of each barrier, with each representing one small rectangle. An array of bits would create a row of rectangles, with 1 representing visible, and 0 representing transparency. The idea behind this was that a matrix would allow for both shapes as well as the boolean logic behind the barrier's health. Collision in PyGame can be detected between two rectangles (bullet and barrier for example). Therefore if a collision is detected between a bullet and a barrier rectangle, both the hit barrier part and parts around would be set to 0 to show the barrier degrading. Expanding the arrays subsequently the size of each rectangle would allow for a higher depth of degradation (and potentially difficulty).
 
@@ -18,8 +23,6 @@ A great example of this is attached below.
 ```
 
 Using the matrix above, and the fact 1 represents a small green square, with 0 representing a blank space, the following barrier design is created. 
-
-
 
 This can therefore be used in the initialisation method, with a total of 4 barriers being spread across the window using x and y coordinates. 4 Main methods are required:
 
@@ -68,6 +71,7 @@ To test this logic once implemented, the following cases should be true:
 - Do bullets collide with a barrier
 - Once a bullet collides with a barrier, is a radius around each bullet also removed
 
+## Test Results
 
 ### Are the barriers drawn to the screen?
 
@@ -84,12 +88,18 @@ As this uses raw values for barrier padding, trial and error was required to pos
 ### Do bullets collide with a barrier?
 
 At the time of development, the implemented bullets were shot at random downwards towards the player. To test the bullet collisions, the game was ran until a bullet visibly crossed into a barrier's boundary. Initially, some bullets would be removed upon contact, however some bullets also did not destroy. 
-After some debugging using print statements, it was realised that only the barriers were listening for a collision, rather than the bullets. This means that As shown below, a bullet successfully enters a barrier boundary and disappears, indicating is has collided with a barrier. 
+
+Initial investigation showed that the `Barrier.check_collision()` method itself was functioning correctly when called in isolation. The problem was traced to the way collisions were being checked inside the `Bullet.updateAll()` method. The original implementation modified the list of active bullets while iterating over it, as well as also attempting to remove the same bullet more than once. This led to unpredictable behaviour with some bullets being skipped, and others processed incorrectly.
+
+This was resolved by iterating over a copy of the bullet list (`cls.bullets[:]`) and ensuring that each bullet was removed only once after a successful collision. After this change, barrier collisions became consistent across all test cases, as shown below.
 
 
 ### Once a bullet collides with a barrier, is a radius around each bullet also removed?
 
 For this test, the radius used was 1. This means that once a bullet collides with a barrier, the rectangles in the row above, on, and below are removed for the columns + or - 1. 
 
+As shown below, once this method was called on a bullet collision, the radius around a bullet collision point was removed and therefore became open space. 
 
-For each requirement a brief introduction of the task, plan to do it, list of (completed) files and how they contribute to the requirement, how you will test it, test results.
+
+
+This completed the barrier logic implementation. Further detail to the barriers can be added later on by expanding the grid in `barrier.py` and modifying the size of drawn rectangles. Once more detail is added, a greater radius can be destroyed on collision. 
