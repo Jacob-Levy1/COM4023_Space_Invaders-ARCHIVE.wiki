@@ -24,6 +24,8 @@ A great example of this is attached below.
 
 Using the matrix above, and the fact 1 represents a small green square, with 0 representing a blank space, the following barrier design is created. 
 
+<img width="82" height="62" alt="image" src="https://github.com/user-attachments/assets/7c035e63-3894-45af-844f-dcad13c67a22" />
+
 ## Development 
 
 The grids can therefore be used in the initialisation method, with a total of 4 barriers being spread across the window using x and y coordinates. 4 Main methods are required:
