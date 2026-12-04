@@ -86,6 +86,7 @@ for b in range(NUMBER_OF_BARRIERS):
 
 As this uses raw values for barrier padding, trial and error was required to position the barriers correctly. After adjustments to the values above, the barriers were drawn to the screen like in the below example.
 
+<img width="999" height="780" alt="image" src="https://github.com/user-attachments/assets/1fb087ff-191b-4df6-8d84-cabb44b8be33" />
 
 ## Do bullets collide with a barrier?
 
@@ -95,6 +96,7 @@ Initial investigation showed that the `Barrier.check_collision()` method itself 
 
 This was resolved by iterating over a copy of the bullet list (`cls.bullets[:]`) and ensuring that each bullet was removed only once after a successful collision. After this change, barrier collisions became consistent across all test cases, as shown below.
 
+https://github.com/user-attachments/assets/37df3487-644e-402c-b779-23de32a40dd9
 
 ## Once a bullet collides with a barrier, is a radius around each bullet also removed?
 
@@ -102,6 +104,6 @@ For this test, the radius used was 1. This means that once a bullet collides wit
 
 As shown below, once this method was called on a bullet collision, the radius around a bullet collision point was removed and therefore became open space. 
 
-
+<img width="82" height="62" alt="image" src="https://github.com/user-attachments/assets/315412df-7449-4b0d-8e6d-c679e4dfbb3b" />
 
 This completed the barrier logic implementation. Further detail to the barriers can be added later on by expanding the grid in `barrier.py` and modifying the size of drawn rectangles. Once more detail is added, a greater radius can be destroyed on collision. 
