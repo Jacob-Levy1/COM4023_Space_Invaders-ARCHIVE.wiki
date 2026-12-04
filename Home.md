@@ -1,6 +1,6 @@
 # PyGame Space Invaders Repository for the COM4023 PR1 Assignment 2026-27.
 
-This project was undertaken by Harry Goswell, Jacob Levy, and Oscar Pockock. This project was created with the PyGame framework, and had the following assignments:
+This project was undertaken by Harry Goswell, Jacob Levy, and Oscar Pocock. This project was created with the PyGame framework, and had the following assignments:
 
 - Requirement: The full invaders array should include the three types of aliens. These should move from side to side, and first at the player at random. Their Speed of movement should increase as the invaders are reduced in number (from being shot). (R1)
 - Requirement: The defender (player) should be able to shoot multiple bullets continuously. Implement collision detection so that invaders are destroyed when successfully shot by the player, and that the player loses a life and respawns (until out of lives) when shot by an invader). (R2)
