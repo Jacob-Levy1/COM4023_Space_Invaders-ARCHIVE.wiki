@@ -24,7 +24,7 @@ A great example of this is attached below.
 
 Using the matrix above, and the fact 1 represents a small green square, with 0 representing a blank space, the following barrier design is created. 
 
-<img width="82" height="62" alt="image" src="https://github.com/user-attachments/assets/7c035e63-3894-45af-844f-dcad13c67a22" />
+<img width="83" height="59" alt="image" src="https://github.com/user-attachments/assets/3c16e220-e59b-4ede-83ea-421900c3e7f3" />
 
 ## Development 
 
