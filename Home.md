@@ -8,8 +8,8 @@ This project was undertaken by Harry Goswell, Jacob Levy, and Oscar Pockock. Thi
 
 In principle, the game matches your typical Space Invaders model, similar to the 1978 Space Invaders Arcade game by Taito. For this, each person was assigned their own requirement. From there, each member was responsible for their own analysis, design, development, testing, and evaluation. The requirements above have been designated their own identifier, e.g., "R1". Each requirement will have it's own documentation within this Wiki, with each requirement being completed by the following individuals:
 
-**PR1 - Oscar**
+**PR1 - Jacob**
 
-**PR2 - Jacob**
+**PR2 - Oscar**
 
 **PR3 - Harry**
