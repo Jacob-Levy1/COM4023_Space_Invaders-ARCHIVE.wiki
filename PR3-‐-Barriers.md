@@ -108,4 +108,19 @@ As shown below, once this method was called on a bullet collision, the radius ar
 
 <img width="82" height="62" alt="image" src="https://github.com/user-attachments/assets/315412df-7449-4b0d-8e6d-c679e4dfbb3b" />
 
+This test can also be performed through a written unit test, BarrierDestructionTest. This test is located in /tests/test_barrier.py, and contains a small amount of documentation explaining the purpose. The point of this test was to ensure that the correct number of positive bits (1s) around a hitpoint are destroyed, by comparing the 1s before and after a radius is destroyed from a point. 3 test examples are given in that file, at different coordinates on the barrier. For example, with a barrier laid out in the following way:
+
+```
+[
+    [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 0, 0, 0, 0, 0, 0, 1, 1],
+]
+```
+
+A bullet hitting the cooordinate (0, 0) / top left would turn 3 bits to 3, so the result would be 48-45 = 3. This ensures that if any changes were made to the destroy_radius method, the barrier is destroyed correctly each time. 
+
 This completed the barrier logic implementation. Further detail to the barriers can be added later on by expanding the grid in `barrier.py` and modifying the size of drawn rectangles. Once more detail is added, a greater radius can be destroyed on collision. 
