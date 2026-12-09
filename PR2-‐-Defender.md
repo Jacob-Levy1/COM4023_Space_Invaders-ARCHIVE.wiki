@@ -1,164 +1,455 @@
-<html><body>
-<!--StartFragment--><div class="markdown-heading" dir="auto"><h1 tabindex="-1" class="heading-element" dir="auto">Defender and Stats</h1><a id="user-content-defender-and-stats" class="anchor" aria-label="Permalink: Defender and Stats" href="https://github.com/harryg00/COM4023_Space_Invaders/blob/main/wiki/Defender-and-Stats.md#defender-and-stats"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"></svg></a></div>
-<blockquote>
-<p dir="auto"><strong>Author:</strong> Oscar Pocock</p>
-</blockquote>
-<p dir="auto">The <strong>Defender</strong> is the player-controlled ship at the bottom of the screen. <strong>Stats</strong> is the heads-up display (HUD) that shows the player's current score and remaining lives while the game runs.</p>
-<hr>
-<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Logic</h2><a id="user-content-logic" class="anchor" aria-label="Permalink: Logic" href="https://github.com/harryg00/COM4023_Space_Invaders/blob/main/wiki/Defender-and-Stats.md#logic"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"></svg></a></div>
-<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto">Defender (<code>defender.py</code>)</h3><a id="user-content-defender-defenderpy" class="anchor" aria-label="Permalink: Defender (defender.py)" href="https://github.com/harryg00/COM4023_Space_Invaders/blob/main/wiki/Defender-and-Stats.md#defender-defenderpy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"></svg></a></div>
-<markdown-accessiblity-table>
-Member | Purpose
--- | --
-__init__(dis_x, dis_y, speed, Lives) | Loads and scales the sprite, sets starting lives, score 0, speed, and centres the ship at the bottom of the display.
-update(screen) | Called once per frame. Runs move, then shoot, then draws the sprite.
-move(screen) | Reads the keyboard. Left arrow / A moves left, Right arrow / D moves right by speed pixels. The rect is then clamped to the screen so the ship can never leave it.
-shoot() | If Space is held and no defender bullet currently exists, spawns a Bullet (direction -1, i.e. upwards) at the top centre of the ship.
-hit() | Called by Bullet.updateAll when an invader bullet hits the ship. Removes one life and resets the ship to the starting centre position.
-getLives() / removeLife() | Read / decrement the lives counter.
-getScore() / addScore(n) | Read / increase the score. addScore is called by Bullet.updateAll with the value of each invader destroyed.
+Defender Implementation
 
-</markdown-accessiblity-table>
-<p dir="auto">Full suite (including <code>test_invader.py</code>): <strong>31 passed, 0 failed</strong> in about 0.06 s.</p>
-<p dir="auto">The tests also run on every push and pull request through GitHub Actions (Python 3.12, headless SDL drivers).</p>
-<p dir="auto"><strong>Issues found while testing</strong></p>
-<ul dir="auto">
-<li><code>pygame.surfarray</code> needs <code>numpy</code>, which is not in <code>requirements.txt</code>, so the drawing tests use <code>Surface.get_bounding_rect()</code> instead.</li>
-<li><code>Bullet.DISPLAY_X</code> must be set before a bullet is created (it is used for stereo panning of the shoot sound). The defender tests set it in <code>setUp</code>.</li>
-</ul><!--EndFragment-->
-</body>
-</html>Defender and Stats
+This page covers the implementation and testing of the player-controlled defender in the Space Invaders game. The defender moves horizontally, fires bullets, loses lives when hit, and tracks the player’s score.
+Defender Sprite
 
-    Author: Oscar Pocock
+![Defender sprite](https://github.com/harryg00/COM4023_Space_Invaders/blob/main/assests/images/defender.png?raw=true)
 
-The Defender is the player-controlled ship at the bottom of the screen. Stats is the heads-up display (HUD) that shows the player's current score and remaining lives while the game runs.
+The defender sprite is loaded from assests/images/defender.png and scaled to 100 × 60 pixels.
 Logic
-Defender (defender.py)
-Member 	Purpose
-__init__(dis_x, dis_y, speed, Lives) 	Loads and scales the sprite, sets starting lives, score 0, speed, and centres the ship at the bottom of the display.
-update(screen) 	Called once per frame. Runs move, then shoot, then draws the sprite.
-move(screen) 	Reads the keyboard. Left arrow / A moves left, Right arrow / D moves right by speed pixels. The rect is then clamped to the screen so the ship can never leave it.
-shoot() 	If Space is held and no defender bullet currently exists, spawns a Bullet (direction -1, i.e. upwards) at the top centre of the ship.
-hit() 	Called by Bullet.updateAll when an invader bullet hits the ship. Removes one life and resets the ship to the starting centre position.
-getLives() / removeLife() 	Read / decrement the lives counter.
-getScore() / addScore(n) 	Read / increase the score. addScore is called by Bullet.updateAll with the value of each invader destroyed.
 
-Key rules
+The defender starts near the bottom-centre of the game window. The player can move it left or right using the keyboard, but the defender cannot move outside the screen.
 
-    Only one defender bullet may be on screen at a time (Bullet.hasDefenderBullet()), which matches the original arcade game and stops bullet spamming. Invader bullets do not block shooting.
-    Holding left and right together cancels out.
-    main.py checks defender.getLives() <= 0 each frame to trigger the game-over screen. (The hit() method has a placeholder comment for this but the check lives in main.py.)
+Holding Space fires a bullet upwards. Only one defender bullet can exist at once.
 
-Stats (stats.py)
+When an invader bullet hits the defender:
 
-    write(txt, colour, X, Y, screen) renders txt with the game font and blits it so that its middle-left edge sits at (X, Y).
-    update(screen, defender) builds two strings and draws them in green:
-        "score: <defender.getScore()>" at (10, 40) (top left)
-        "Lives: <defender.getLives()>" at (770, 40) (top right)
-    It only reads from the defender, so the HUD can never change game state.
+    The defender loses one life.
+    The defender returns to its starting position.
+    The game ends when its lives reach zero.
+    Its score increases when one of its bullets destroys an invader.
 
-    Note: the end-of-game statistics (high score, play time, bullets shot, etc.) are saved to / read from stats.json by save_stats() / get_stats() in main.py. They use the defender's getScore() and getLives() but are separate from the in-game HUD in stats.py.
+Defender Class
 
-Data flow
+The defender is implemented in defender.py using a Defender class.
+Python
 
-keyboard ──► Defender.move / shoot ──► Bullet
-                                         │ (hits invader)
-                          Defender.addScore ◄┘
-Bullet (invader's) ──► Defender.hit ──► removeLife
-Defender.getScore / getLives ──► stats.update ──► screen
+import pygame
+import os
+from bullet import Bullet
 
-Design
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 
-    Sprite: assests/images/defender.png, scaled to 100 × 60 px.
-    Start position: horizontally centred, 10 px from the bottom edge (rect.center = (dis_x // 2, dis_y - 10)).
-    Controls: arrow keys and WASD (A/D) for movement so either hand layout works; Space to fire.
-    Speed and lives are not hard coded in the class. They are passed in from constants in main.py (PLAYER_SPEED, START_LIVES), so difficulty can be tuned in one place.
-    HUD: uses the same retro font as the rest of the game (assests/ATROX.TTF, size 80) in green on the space background. Score sits top-left, lives top-right, both vertically centred on y = 40 so they line up. Because write anchors on the text's middle-left, the text grows rightwards from a fixed point and does not jump around as digits change.
-    Respawn: after being hit the ship is returned to the centre, giving the player a clear, predictable restart position.
 
-Development
+class Defender:
+    def __init__(self, dis_x, dis_y, speed, Lives):
+        self.lives = Lives
+        self.score = 0
+        self.speed = speed
+        img = pygame.image.load(
+            ASSETS + "/images/defender.png"
+        ).convert_alpha()
+        self.image = pygame.transform.scale(img, (100, 60))
+        self.rect = self.image.get_rect()
+        self.rect.center = (dis_x // 2, dis_y - 10)
+        self.Dis_x = dis_x
+        self.Dis_y = dis_y
 
-    Defender class created with movement (left/right) and the sprite loaded from assests/.
-    Screen clamping added with rect.clamp_ip(screen.get_rect()) after the ship was able to move off screen.
-    Shooting added by creating Bullet objects, later limited to one defender bullet at a time via Bullet.hasDefenderBullet().
-    Lives and score added (hit, removeLife, addScore, getters) so the Bullet class could report collisions to the defender.
-    WASD support added alongside the arrow keys.
-    Stats HUD written in stats.py, initially using separate fonts, then unified to a single game font (all use same font).
-    Stats screen / death screen (PR #56, main.py) extended to use the defender's final score and lives, and stats.json for the persistent statistics.
-    Unit tests written for both modules (tests/test_defender.py, tests/test_stats.py) and run automatically by GitHub Actions.
+The class stores:
 
-Known limitations / future work
+    Remaining lives
+    The current score
+    Movement speed
+    The PyGame image and rectangular collision area
+    The display dimensions
 
-    Defender.hit() still contains an empty if lives <= 0: pass block. Game over is handled in main.py instead, so this could be removed or tidied.
-    Defender input is read directly with pygame.key.get_pressed(). This is simple, but means tests have to patch it.
-    stats.py calls pygame.init() and loads the font at import time.
+Updating the Defender
 
-Relevant files
-File 	Description
-[defender.py](https://github.com/harryg00/COM4023_Space_Invaders/blob/main/blob/main/defender.py) 	Defender class.
-[stats.py](https://github.com/harryg00/COM4023_Space_Invaders/blob/main/blob/main/stats.py) 	In-game HUD (write, update).
-[bullet.py](https://github.com/harryg00/COM4023_Space_Invaders/blob/main/blob/main/bullet.py) 	Bullet behaviour. Calls Defender.addScore and Defender.hit.
-[main.py](https://github.com/harryg00/COM4023_Space_Invaders/blob/main/blob/main/main.py) 	Creates the defender, calls defender.update and stats.update each frame, handles game over and stats.json.
-assests/images/defender.png 	Defender sprite.
-assests/ATROX.TTF 	Font used by the HUD.
-[tests/test_defender.py](https://github.com/harryg00/COM4023_Space_Invaders/blob/main/blob/main/tests/test_defender.py) 	Defender unit tests.
-[tests/test_stats.py](https://github.com/harryg00/COM4023_Space_Invaders/blob/main/blob/main/tests/test_stats.py) 	Stats HUD unit tests.
-[.github/workflows/tests.yml](https://github.com/harryg00/COM4023_Space_Invaders/blob/main/blob/main/.github/workflows/tests.yml) 	CI that runs the tests.
-Testing plan
+The main game loop calls Defender.update() once per frame:
+Python
 
-Tests use unittest classes run through pytest. The environment variables SDL_VIDEODRIVER=dummy and SDL_AUDIODRIVER=dummy let pygame run headless, locally and in GitHub Actions. Keyboard input is simulated by patching pygame.key.get_pressed, and stats.write is patched where only the text/position needs checking.
+def update(self, screen):
+    self.move(screen)
+    self.shoot()
+    screen.blit(self.image, self.rect)
+
+This method:
+
+    Processes keyboard movement.
+    Processes shooting.
+    Draws the defender onto the screen.
+
+Movement
+
+The defender moves with the left/right arrow keys or the A/D keys:
+Python
+
+def move(self, screen):
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+        self.rect.x -= self.speed
+    if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+        self.rect.x += self.speed
+
+    self.rect.clamp_ip(screen.get_rect())
+
+Rect.clamp_ip() prevents the defender from leaving the game window.
+Shooting
+
+Holding Space creates an upward-moving bullet:
+Python
+
+def shoot(self):
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_SPACE] and not Bullet.hasDefenderBullet():
+        Bullet(-1, self.rect.centerx, self.rect.top)
+
+The bullet is created at the top-centre of the defender:
+
+    direction = -1 makes it move upwards.
+    self.rect.centerx sets its horizontal position.
+    self.rect.top sets its starting vertical position.
+    Bullet.hasDefenderBullet() prevents rapid creation of additional defender bullets.
+
+Lives
+Python
+
+def hit(self):
+    self.removeLife()
+
+    if self.getLives() <= 0:
+        # game over
+        pass
+
+    # reset player to centre
+    self.rect.center = (self.Dis_x // 2, self.Dis_y - 10)
+
+def getLives(self):
+    return self.lives
+
+def removeLife(self):
+    self.lives -= 1
+
+When the defender is hit:
+
+    One life is removed.
+    The defender is returned to the bottom-centre.
+    A future game-over procedure is triggered when lives reach zero.
+
+Score
+Python
+
+def addScore(self, score):
+    self.score += score
+
+def getScore(self):
+    return self.score
+
+The score is increased when the bullet implementation reports that an invader has been destroyed.
+Relevant Files
+defender.py
+
+Contains the Defender class, including movement, shooting, lives, score, sprite loading, and collision response.
+bullet.py
+
+Creates and updates bullets. It prevents duplicate defender bullets and checks for collisions with invaders and the defender.
+main.py
+
+Creates the defender and calls Defender.update() during the main game loop.
+stats.py
+
+Displays the current score and remaining lives using values returned by the defender.
 tests/test_defender.py
-Area 	Test 	Expected
-Init 	test_initial_state 	Lives = given value, score = 0, speed stored.
-Init 	test_starts_centred_at_bottom 	Centre is (dis_x // 2, dis_y - 10).
-Init 	test_image_is_scaled 	Image is 100 × 60.
-Move 	test_no_keys_does_not_move 	x unchanged.
-Move 	test_left_arrow_moves_left / test_a_key_moves_left 	x decreases by speed.
-Move 	test_right_arrow_moves_right / test_d_key_moves_right 	x increases by speed.
-Move 	test_left_and_right_cancel_out 	x unchanged.
-Move 	test_clamped_at_left_edge / test_clamped_at_right_edge 	Ship stays inside the screen.
-Shoot 	test_space_fires_upward_bullet_from_top_centre 	One bullet, direction -1, at ship's top centre.
-Shoot 	test_no_space_does_not_fire 	No bullet.
-Shoot 	test_only_one_defender_bullet_at_a_time 	Second Space press adds no bullet.
-Shoot 	test_can_fire_again_after_bullet_removed 	Can fire after the bullet is gone.
-Shoot 	test_invader_bullet_does_not_block_shooting 	Invader bullet does not stop firing.
-Lives/score 	test_remove_life_decrements 	Lives − 1.
-Lives/score 	test_hit_removes_life_and_recentres 	Lives − 1 and ship returns to the start position.
-Lives/score 	test_lives_reach_zero_after_enough_hits 	Lives = 0 after N hits.
-Lives/score 	test_add_score_accumulates 	10 + 30 = 40.
-Update 	test_update_moves_shoots_and_draws 	One frame moves, fires and draws the sprite.
-tests/test_stats.py
-Area 	Test 	Expected
-write 	test_write_blits_text_with_midleft_at_position 	One blit, rect midleft == (X, Y).
-write 	test_write_draws_visible_pixels 	Text actually draws pixels.
-write 	test_write_longer_text_is_wider 	Longer string gives a wider rect.
-update 	test_update_writes_score_and_lives 	Texts are "score: 120" and "Lives: 2".
-update 	test_update_uses_green_and_expected_positions 	Green at (10, 40) and (770, 40).
-update 	test_update_passes_screen_through 	Same screen object is used for drawing.
-update 	test_update_reflects_zero_lives 	Shows "Lives: 0".
-update 	test_update_renders_to_real_surface 	Real surface receives pixels.
-Manual checks
 
-    Run python main.py and check that the ship moves smoothly with arrows and A/D and stops at both edges.
-    Check that Space fires only one bullet at a time.
-    Check that being hit reduces the lives on the HUD and returns the ship to the centre.
-    Check that destroying an invader raises the on-screen score.
+Contains unit tests for Defender initialisation, movement, boundaries, shooting, lives, score, and update behaviour.
+Testing Plan
 
-Test results
+The following behaviour should be tested:
 
-Run with:
+    The defender is positioned at the bottom-centre.
+    The defender moves left and right.
+    The defender cannot leave the screen.
+    Space creates an upward-moving bullet.
+    Only one defender bullet can exist at once.
+    A bullet can be fired again after the previous bullet is removed.
+    An invader bullet does not prevent the defender from firing.
+    Hitting the defender removes a life.
+    The defender returns to the centre after being hit.
+    Destroying invaders increases the score.
+    The defender update method moves, fires, and draws correctly.
+
+Test Code
+Python
+
+import os
+import unittest
+from collections import defaultdict
+from unittest.mock import patch
+
+os.environ["SDL_AUDIODRIVER"] = "dummy"
+os.environ["SDL_VIDEODRIVER"] = "dummy"
+
+import pygame
+
+pygame.init()
+pygame.display.set_mode((1, 1))
+
+from bullet import Bullet
+from defender import Defender
+
+DISPLAY_X = 1000
+DISPLAY_Y = 800
+SPEED = 5
+LIVES = 3
+
+
+def keys_down(*keys):
+    """Fake pygame.key.get_pressed() result with only `keys` held."""
+    pressed = defaultdict(bool)
+    for key in keys:
+        pressed[key] = True
+    return pressed
+
+Initialisation Tests
+Python
+
+class DefenderInitTests(DefenderTestCase):
+    def test_initial_state(self) -> None:
+        self.assertEqual(self.defender.getLives(), LIVES)
+        self.assertEqual(self.defender.getScore(), 0)
+        self.assertEqual(self.defender.speed, SPEED)
+
+    def test_starts_centred_at_bottom(self) -> None:
+        self.assertEqual(
+            self.defender.rect.center,
+            (DISPLAY_X // 2, DISPLAY_Y - 10)
+        )
+
+    def test_image_is_scaled(self) -> None:
+        self.assertEqual(self.defender.image.get_size(), (100, 60))
+
+Movement Tests
+Python
+
+class DefenderMoveTests(DefenderTestCase):
+    def move_with(self, *keys) -> int:
+        start = self.defender.rect.x
+        with patch(
+            "pygame.key.get_pressed",
+            return_value=keys_down(*keys)
+        ):
+            self.defender.move(self.screen)
+        return self.defender.rect.x - start
+
+    def test_no_keys_does_not_move(self) -> None:
+        self.assertEqual(self.move_with(), 0)
+
+    def test_left_arrow_moves_left(self) -> None:
+        self.assertEqual(
+            self.move_with(pygame.K_LEFT),
+            -SPEED
+        )
+
+    def test_a_key_moves_left(self) -> None:
+        self.assertEqual(
+            self.move_with(pygame.K_a),
+            -SPEED
+        )
+
+    def test_right_arrow_moves_right(self) -> None:
+        self.assertEqual(
+            self.move_with(pygame.K_RIGHT),
+            SPEED
+        )
+
+    def test_d_key_moves_right(self) -> None:
+        self.assertEqual(
+            self.move_with(pygame.K_d),
+            SPEED
+        )
+
+    def test_left_and_right_cancel_out(self) -> None:
+        self.assertEqual(
+            self.move_with(
+                pygame.K_LEFT,
+                pygame.K_RIGHT
+            ),
+            0
+        )
+
+    def test_clamped_at_left_edge(self) -> None:
+        self.defender.rect.left = 0
+        self.move_with(pygame.K_LEFT)
+        self.assertEqual(self.defender.rect.left, 0)
+
+    def test_clamped_at_right_edge(self) -> None:
+        self.defender.rect.right = DISPLAY_X
+        self.move_with(pygame.K_RIGHT)
+        self.assertEqual(self.defender.rect.right, DISPLAY_X)
+
+Shooting Tests
+Python
+
+class DefenderShootTests(DefenderTestCase):
+    def shoot_with(self, *keys) -> None:
+        with patch(
+            "pygame.key.get_pressed",
+            return_value=keys_down(*keys)
+        ):
+            self.defender.shoot()
+
+    def test_space_fires_upward_bullet_from_top_centre(self) -> None:
+        self.shoot_with(pygame.K_SPACE)
+
+        self.assertEqual(len(Bullet.bullets), 1)
+        bullet = Bullet.bullets[0]
+        self.assertEqual(bullet.direction, -1)
+        self.assertEqual(
+            bullet.rect.centerx,
+            self.defender.rect.centerx
+        )
+        self.assertEqual(
+            bullet.rect.centery,
+            self.defender.rect.top
+        )
+
+    def test_no_space_does_not_fire(self) -> None:
+        self.shoot_with()
+        self.assertEqual(len(Bullet.bullets), 0)
+
+    def test_only_one_defender_bullet_at_a_time(self) -> None:
+        self.shoot_with(pygame.K_SPACE)
+        self.shoot_with(pygame.K_SPACE)
+        self.assertEqual(len(Bullet.bullets), 1)
+
+    def test_can_fire_again_after_bullet_removed(self) -> None:
+        self.shoot_with(pygame.K_SPACE)
+        Bullet.bullets.clear()
+        self.shoot_with(pygame.K_SPACE)
+        self.assertEqual(len(Bullet.bullets), 1)
+
+    def test_invader_bullet_does_not_block_shooting(self) -> None:
+        Bullet(1, 10, 10)
+        self.shoot_with(pygame.K_SPACE)
+        self.assertEqual(len(Bullet.bullets), 2)
+
+Lives and Score Tests
+Python
+
+class DefenderLivesAndScoreTests(DefenderTestCase):
+    def test_remove_life_decrements(self) -> None:
+        self.defender.removeLife()
+        self.assertEqual(
+            self.defender.getLives(),
+            LIVES - 1
+        )
+
+    def test_hit_removes_life_and_recentres(self) -> None:
+        self.defender.rect.x = 0
+        self.defender.hit()
+
+        self.assertEqual(
+            self.defender.getLives(),
+            LIVES - 1
+        )
+        self.assertEqual(
+            self.defender.rect.center,
+            (DISPLAY_X // 2, DISPLAY_Y - 10)
+        )
+
+    def test_lives_reach_zero_after_enough_hits(self) -> None:
+        for _ in range(LIVES):
+            self.defender.hit()
+
+        self.assertEqual(self.defender.getLives(), 0)
+
+    def test_add_score_accumulates(self) -> None:
+        self.defender.addScore(10)
+        self.defender.addScore(30)
+        self.assertEqual(self.defender.getScore(), 40)
+
+Update Test
+Python
+
+class DefenderUpdateTests(DefenderTestCase):
+    def test_update_moves_shoots_and_draws(self) -> None:
+        keys = keys_down(
+            pygame.K_RIGHT,
+            pygame.K_SPACE
+        )
+        start_x = self.defender.rect.x
+
+        with patch(
+            "pygame.key.get_pressed",
+            return_value=keys
+        ):
+            self.defender.update(self.screen)
+
+        self.assertEqual(
+            self.defender.rect.x,
+            start_x + SPEED
+        )
+        self.assertEqual(len(Bullet.bullets), 1)
+
+        # Defender sprite was blitted onto the screen
+        self.assertNotEqual(
+            self.screen.get_at(
+                self.defender.rect.center
+            )[:3],
+            (0, 0, 0)
+        )
+
+Test Setup
+Python
+
+class DefenderTestCase(unittest.TestCase):
+    def setUp(self) -> None:
+        Bullet.bullets.clear()
+        Bullet.bullet_count = 0
+        Bullet.DISPLAY_X = DISPLAY_X
+        self.defender = Defender(
+            DISPLAY_X,
+            DISPLAY_Y,
+            SPEED,
+            LIVES
+        )
+        self.screen = pygame.Surface(
+            (DISPLAY_X, DISPLAY_Y)
+        )
+
+    def tearDown(self) -> None:
+        Bullet.bullets.clear()
+
+Test Results
+
+The Defender test suite contains 21 tests covering:
+
+    3 initialisation tests
+    9 movement tests
+    5 shooting tests
+    4 lives and score tests
+    1 update test
+
+The test suite was run using:
+bash
+
+python -m pytest -v tests/test_defender.py
+
+The Defender tests pass:
+Text
+
+21 passed
+
+A complete test suite run should be carried out using:
+bash
 
 python -m pytest -v tests
 
-File 	Tests 	Passed 	Failed
-tests/test_defender.py 	21 	21 	0
-tests/test_stats.py 	8 	8 	0
+Manual Testing
 
-Full suite (including test_invader.py): 31 passed, 0 failed in about 0.06 s.
+Manual testing should include:
 
-The tests also run on every push and pull request through GitHub Actions (Python 3.12, headless SDL drivers).
+    Run the game with python main.py.
+    Move the defender left and right.
+    Hold Space and fire a bullet.
+    Confirm that only one defender bullet appears.
+    Move the defender into an invader bullet.
+    Confirm that one life is removed.
+    Confirm that the defender returns to the bottom-centre.
+    Confirm that the game ends after the final life.
 
-Issues found while testing
+Conclusion
 
-    pygame.surfarray needs numpy, which is not in requirements.txt, so the drawing tests use Surface.get_bounding_rect() instead.
-    Bullet.DISPLAY_X must be set before a bullet is created (it is used for stereo panning of the shoot sound). The defender tests set it in setUp.
+The Defender implementation combines movement, shooting, lives, score handling, and sprite rendering. Keyboard input is processed inside the Defender class, while bullets handle projectile movement and collisions.
+
+The implementation is covered by unit tests for its main behaviour, with manual testing used to verify keyboard controls and interactions in the complete game.
