@@ -13,3 +13,10 @@ In principle, the game matches your typical Space Invaders model, similar to the
 **PR2 - Oscar**
 
 **PR3 - Harry**
+
+## Gameplay
+
+https://github.com/user-attachments/assets/8f304a7f-fe74-44a4-9479-db77ab1cba24
+
+### Playing on windows
+https://github.com/harryg00/COM4023_Space_Invaders/releases/tag/v1
