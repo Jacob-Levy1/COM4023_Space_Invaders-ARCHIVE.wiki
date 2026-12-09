@@ -121,6 +121,6 @@ This test can also be performed through a written unit test, BarrierDestructionT
 ]
 ```
 
-A bullet hitting the cooordinate (0, 0) / top left would turn 3 bits to 3, so the result would be 48-45 = 3. This ensures that if any changes were made to the destroy_radius method, the barrier is destroyed correctly each time. 
+A bullet hitting the cooordinate (0, 0) / top left would turn 3 bits to 0, so the result would be 48 - 3 = 45. This test ensures that if any changes were made to the destroy_radius method, the barrier is destroyed correctly each time. 
 
 This completed the barrier logic implementation. Further detail to the barriers can be added later on by expanding the grid in `barrier.py` and modifying the size of drawn rectangles. Once more detail is added, a greater radius can be destroyed on collision. 
